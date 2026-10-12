@@ -16,6 +16,10 @@ from data_prep import (
 from psm import estimate_propensity, nearest_neighbor_match, balance_table, bootstrap_ci
 from did import parallel_trends_check, did_estimate
 from plots import overlap_plot, balance_love_plot, method_comparison_plot
+import json
+import os
+
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 
 
 def main():
@@ -70,7 +74,21 @@ def main():
     }
     method_comparison_plot(method_results, benchmark_ate)
 
-    print("\nDone. See propensity_overlap.png, balance_love_plot.png, method_comparison.png.")
+    os.makedirs(RESULTS, exist_ok=True)
+    summary = {
+        "n_nsw": int(len(nsw)), "n_nsw_treated": int((nsw["treat"] == 1).sum()), "n_cps": int(len(cps)),
+        "benchmark_ate": round(benchmark_ate, 2),
+        "naive": round(naive, 2), "naive_bias": round(naive - benchmark_ate, 2),
+        "psm_att": round(match_result["att"], 2), "psm_bias": round(match_result["att"] - benchmark_ate, 2),
+        "psm_n_matched": match_result["n_matched"], "psm_unique_controls": len(set(match_result["matched_control_idx"])),
+        "psm_bootstrap_ci95": [round(boot["ci_lower"], 2), round(boot["ci_upper"], 2)], "psm_bootstrap_n": boot["n_valid_boots"],
+        "balanced_before_of_8": int(n_balanced_before), "balanced_after_of_8": int(n_balanced_after),
+        "did": round(did["did"], 2), "did_bias": round(did["did"] - benchmark_ate, 2),
+        "pre_trend_gap_1974_1975": round(pretrend["pre_trend_gap"], 2),
+    }
+    with open(os.path.join(RESULTS, "results.json"), "w") as f:
+        json.dump(summary, f, indent=2)
+    print("\nDone. Results and plots are in results/.")
 
 
 if __name__ == "__main__":

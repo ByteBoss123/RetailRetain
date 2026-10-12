@@ -3,11 +3,16 @@ plots.py — propensity overlap, covariate balance ("love plot"), and a
 method comparison chart against the true experimental benchmark.
 """
 
+import os
+
 import numpy as np
 import matplotlib.pyplot as plt
 
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
+os.makedirs(RESULTS, exist_ok=True)
 
-def overlap_plot(obs, pscore, out_path="propensity_overlap.png"):
+
+def overlap_plot(obs, pscore, out_path=os.path.join(RESULTS, "propensity_overlap.png")):
     treated_p = pscore[obs["treat"].values == 1]
     control_p = pscore[obs["treat"].values == 0]
 
@@ -24,7 +29,7 @@ def overlap_plot(obs, pscore, out_path="propensity_overlap.png"):
     print(f"Saved: {out_path}")
 
 
-def balance_love_plot(balance_before, balance_after, out_path="balance_love_plot.png"):
+def balance_love_plot(balance_before, balance_after, out_path=os.path.join(RESULTS, "balance_love_plot.png")):
     covs = balance_before["covariate"].tolist()
     y = np.arange(len(covs))
 
@@ -45,7 +50,7 @@ def balance_love_plot(balance_before, balance_after, out_path="balance_love_plot
     print(f"Saved: {out_path}")
 
 
-def method_comparison_plot(results: dict, benchmark: float, out_path="method_comparison.png"):
+def method_comparison_plot(results: dict, benchmark: float, out_path=os.path.join(RESULTS, "method_comparison.png")):
     """
     results: dict of {method_name: (estimate, ci_lower_or_None, ci_upper_or_None)}
     """

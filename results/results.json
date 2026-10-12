@@ -1,0 +1,22 @@
+{
+  "n_nsw": 445,
+  "n_nsw_treated": 185,
+  "n_cps": 15992,
+  "benchmark_ate": 1794.34,
+  "naive": -8497.52,
+  "naive_bias": -10291.86,
+  "psm_att": 1839.33,
+  "psm_bias": 44.99,
+  "psm_n_matched": 185,
+  "psm_unique_controls": 131,
+  "psm_bootstrap_ci95": [
+    -87.71,
+    2980.67
+  ],
+  "psm_bootstrap_n": 200,
+  "balanced_before_of_8": 1,
+  "balanced_after_of_8": 5,
+  "did": 3621.23,
+  "did_bias": 1826.89,
+  "pre_trend_gap_1974_1975": -197.52
+}
