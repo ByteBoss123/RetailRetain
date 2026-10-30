@@ -74,7 +74,7 @@ def method_comparison_plot(results: dict, benchmark: float, out_path=os.path.joi
     ax.set_yticklabels(methods)
     ax.set_xlabel("Estimated treatment effect on 1978 earnings ($)")
     ax.set_title("Does the Method Recover the True Causal Effect?\n(bars are point estimates, error bars are 95% CI where computed)")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left")
     plt.tight_layout()
     plt.savefig(out_path, dpi=150, bbox_inches="tight")
     plt.close(fig)

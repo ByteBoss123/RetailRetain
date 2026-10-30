@@ -16,6 +16,7 @@ from data_prep import (
 from psm import estimate_propensity, nearest_neighbor_match, balance_table, bootstrap_ci
 from did import parallel_trends_check, did_estimate
 from plots import overlap_plot, balance_love_plot, method_comparison_plot
+import estimators
 import json
 import os
 
@@ -63,6 +64,11 @@ def main():
     did = did_estimate(obs)
     print(f"  DiD estimate: ${did['did']:,.2f}  (bias vs benchmark: ${did['did'] - benchmark_ate:,.2f})")
 
+    print("\nRegression adjustment, IPW and doubly robust (common support, 500 bootstraps)...")
+    extra = estimators.run(obs, benchmark_ate)
+    for k in ("regression_adjustment", "ipw", "doubly_robust"):
+        print(f"  {k}: ${extra[k]['estimate']:,.2f}  (error ${extra[k]['error_vs_truth']:,.2f})")
+
     print("\nGenerating plots...")
     overlap_plot(obs, pscore)
     balance_love_plot(before, after)
@@ -71,6 +77,9 @@ def main():
         "Naive (unadjusted)": (naive, None, None),
         "Difference-in-Differences": (did["did"], None, None),
         "Propensity Score Matching": (match_result["att"], boot["ci_lower"], boot["ci_upper"]),
+        "Regression adjustment": (extra["regression_adjustment"]["estimate"], *extra["regression_adjustment"]["ci95"]),
+        "IPW (odds weights)": (extra["ipw"]["estimate"], *extra["ipw"]["ci95"]),
+        "Doubly robust": (extra["doubly_robust"]["estimate"], *extra["doubly_robust"]["ci95"]),
     }
     method_comparison_plot(method_results, benchmark_ate)
 
@@ -85,6 +94,7 @@ def main():
         "balanced_before_of_8": int(n_balanced_before), "balanced_after_of_8": int(n_balanced_after),
         "did": round(did["did"], 2), "did_bias": round(did["did"] - benchmark_ate, 2),
         "pre_trend_gap_1974_1975": round(pretrend["pre_trend_gap"], 2),
+        "weighting_and_outcome_models": extra,
     }
     with open(os.path.join(RESULTS, "results.json"), "w") as f:
         json.dump(summary, f, indent=2)

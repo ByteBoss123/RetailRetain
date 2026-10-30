@@ -74,3 +74,35 @@ def test_matching_moves_estimate_toward_benchmark(data):
     pscore = estimate_propensity(obs)
     result = nearest_neighbor_match(obs, pscore, caliper=0.05)
     assert abs(result["att"] - ate) < abs(naive - ate)
+
+
+def test_new_estimators_recover_a_planted_effect():
+    """Unit check on generated data with a known +1,000 effect and confounding on re75.
+    (Generated data is used only here, to test the math; all reported results use NSW/CPS.)"""
+    import numpy as np
+    import pandas as pd
+    import estimators
+
+    rng = np.random.default_rng(0)
+    n = 6000
+    df = pd.DataFrame({
+        "age": rng.integers(18, 55, n), "educ": rng.integers(6, 17, n),
+        "black": rng.integers(0, 2, n), "hisp": rng.integers(0, 2, n), "marr": rng.integers(0, 2, n),
+        "nodegree": rng.integers(0, 2, n), "re74": rng.gamma(2, 3000, n), "re75": rng.gamma(2, 3000, n),
+    })
+    p = 1 / (1 + np.exp(-(-1.0 - df["re75"] / 6000 + 0.5 * df["black"])))
+    df["treat"] = (rng.random(n) < p).astype(int)
+    df["re78"] = 2000 + 0.8 * df["re75"] + 300 * df["educ"] + 1000 * df["treat"] + rng.normal(0, 1500, n)
+    est = estimators.att_estimates(df)
+    for k in ("regression_adjustment", "ipw", "doubly_robust"):
+        assert abs(est[k] - 1000) < 250, (k, est[k])
+
+
+def test_doubly_robust_is_reported_against_truth(data):
+    import estimators
+    nsw, cps, bench, obs = data
+    out = estimators.run(obs, true_experimental_ate(bench))
+    assert out["common_support"]["treated"] == 185
+    for k in ("regression_adjustment", "ipw", "doubly_robust"):
+        lo, hi = out[k]["ci95"]
+        assert lo < out[k]["estimate"] < hi

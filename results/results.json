@@ -18,5 +18,40 @@
   "balanced_after_of_8": 5,
   "did": 3621.23,
   "did_bias": 1826.89,
-  "pre_trend_gap_1974_1975": -197.52
+  "pre_trend_gap_1974_1975": -197.52,
+  "weighting_and_outcome_models": {
+    "common_support": {
+      "treated": 185,
+      "controls_kept": 5212,
+      "controls_total": 15992
+    },
+    "max_control_weight_share": 0.0165,
+    "regression_adjustment": {
+      "estimate": 1548.29,
+      "error_vs_truth": -246.05,
+      "ci95": [
+        346.54,
+        2787.34
+      ],
+      "ci_covers_truth": true
+    },
+    "ipw": {
+      "estimate": 1294.61,
+      "error_vs_truth": -499.73,
+      "ci95": [
+        50.98,
+        2585.16
+      ],
+      "ci_covers_truth": true
+    },
+    "doubly_robust": {
+      "estimate": 1638.7,
+      "error_vs_truth": -155.64,
+      "ci95": [
+        334.25,
+        2906.58
+      ],
+      "ci_covers_truth": true
+    }
+  }
 }
